@@ -8,14 +8,16 @@ const Meta = ({ title, description, keywords, ogImage, pathName }) => {
 
   const settingsData = useSelector(settingsSelector);
   const favicon = settingsData?.data?.web_setting?.favicon_icon;
-  const webName = settingsData?.data?.web_setting?.web_name || 'Deeprab Media';
+  const webName = settingsData?.data?.web_setting?.web_name || process.env.NEXT_PUBLIC_WEB_NAME || 'IQ News';
 
-  const baseUrl = (process.env.NEXT_PUBLIC_WEB_URL || 'https://deeprab.com').replace(/\/$/, '');
+  const baseUrl = (process.env.NEXT_PUBLIC_WEB_URL || 'https://news.inqtube.com').replace(/\/$/, '');
 
-  // Ensure ogImage is always an absolute, fully qualified URL for WhatsApp, FB, Twitter crawlers
+  // Ensure ogImage is always an absolute, fully qualified URL for WhatsApp, FB, Twitter crawlers.
+  // Default is a 1200x630 PNG: WhatsApp/Facebook/X do not render SVG previews and fall back
+  // to stale cached images or the favicon (which showed the previous script's logo).
   const getAbsoluteImageUrl = (img) => {
-    if (!img || typeof img !== 'string' || img.trim() === '') {
-      return `${baseUrl}/storage/logos/deeprab-logo.svg`;
+    if (!img || typeof img !== 'string' || img.trim() === '' || /\.svg(\?|$)/i.test(img.trim())) {
+      return `${baseUrl}/og-image.png`;
     }
     const cleanImg = img.trim();
     if (cleanImg.startsWith('http://') || cleanImg.startsWith('https://')) {
@@ -25,10 +27,12 @@ const Meta = ({ title, description, keywords, ogImage, pathName }) => {
     return `${baseUrl}${leadingSlash}${cleanImg}`;
   };
 
-  const finalOgImage = getAbsoluteImageUrl(ogImage || settingsData?.data?.web_setting?.web_header_logo);
+  const finalOgImage = getAbsoluteImageUrl(ogImage);
   const finalTitle = title ? `${title} - ${webName}` : (process.env.NEXT_PUBLIC_TITLE || webName);
-  const finalDescription = description ? description : (process.env.NEXT_PUBLIC_DESCRIPTION || 'Deeprab Media - Latest breaking news, live updates, and stories.');
-  const finalUrl = pathName ? (pathName.startsWith('http') ? pathName : `${baseUrl}${pathName.startsWith('/') ? '' : '/'}${pathName}`) : `${baseUrl}${router?.asPath || ''}`;
+  const finalDescription = description ? description : (process.env.NEXT_PUBLIC_DESCRIPTION || 'IQ News - Latest breaking news, live updates, and stories.');
+  // router.asPath is the route pattern (e.g. "/[langCode]") during pre-rendering; fill in the real params.
+  const resolvedPath = (router?.asPath || '').replace(/\[([^\]]+)\]/g, (_, key) => router?.query?.[key] || 'en');
+  const finalUrl = pathName ? (pathName.startsWith('http') ? pathName : `${baseUrl}${pathName.startsWith('/') ? '' : '/'}${pathName}`) : `${baseUrl}${resolvedPath}`;
 
   return (
     <>

@@ -10,12 +10,15 @@ const CustomDocument = ({ favicon }) => {
         <link rel='preconnect' href='https://fonts.gstatic.com' />
         <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
         </link>
+        {/* Fonts selectable in the admin article editor (keep in sync with admin public/assets/custom/js/editor-formatting.js) */}
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700&family=Mukta:wght@400;700&family=Hind:wght@400;700&family=Roboto:wght@400;700&family=Merriweather:wght@400;700&family=Poppins:wght@400;700&display=swap" rel="stylesheet" />
         <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet"></link>
 
         <meta name="google-site-verification" content="RHJnfAB6oAFPPdMOdqIAtJf3sFSr3RTNAYnPQ00u22Q" />
 
         {/* PWA Manifest */}
         <link rel="manifest" href="/manifest.json" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         {/* Favicon */}
         {
           process?.env?.NEXT_PUBLIC_SEO === 'true' &&

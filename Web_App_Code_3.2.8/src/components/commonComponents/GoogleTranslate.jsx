@@ -18,10 +18,13 @@ const GoogleTranslate = () => {
             'google_translate_element'
           );
 
-          // Once initialized, check if we need to apply default language or saved language
+          // Only translate when the reader explicitly picked a non-English language.
+          // Forcing 'en' by default machine-translated Hindi articles into English.
           setTimeout(() => {
-            const savedLang = localStorage.getItem('selected_website_language') || 'en';
-            applyTranslation(savedLang);
+            const savedLang = localStorage.getItem('selected_website_language');
+            if (savedLang && savedLang !== 'en') {
+              applyTranslation(savedLang);
+            }
           }, 300);
         }
       } catch (err) {
@@ -58,12 +61,23 @@ const GoogleTranslate = () => {
       }
     }
 
-    // Set cookie on startup so Google Translate loads with target language
-    const currentLang = localStorage.getItem('selected_website_language') || 'en';
+    // Set cookie on startup so Google Translate loads with target language.
+    // With no explicit choice (or English) clear it so original content is shown as authored.
+    const currentLang = localStorage.getItem('selected_website_language');
     const hostname = window.location.hostname;
-    document.cookie = `googtrans=/auto/${currentLang}; path=/;`;
-    if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-      document.cookie = `googtrans=/auto/${currentLang}; path=/; domain=.${hostname};`;
+    const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+    if (currentLang && currentLang !== 'en') {
+      document.cookie = `googtrans=/auto/${currentLang}; path=/;`;
+      if (!isLocal) {
+        document.cookie = `googtrans=/auto/${currentLang}; path=/; domain=.${hostname};`;
+      }
+    } else {
+      const expired = 'expires=Thu, 01 Jan 1970 00:00:00 UTC';
+      document.cookie = `googtrans=; path=/; ${expired};`;
+      if (!isLocal) {
+        document.cookie = `googtrans=; path=/; domain=.${hostname}; ${expired};`;
+        document.cookie = `googtrans=; path=/; domain=${hostname}; ${expired};`;
+      }
     }
 
     // Inject Google Translate script if not already present
