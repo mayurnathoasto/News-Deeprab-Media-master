@@ -16,6 +16,8 @@ use App\Http\Controllers\AppUserController;
 use App\Http\Controllers\AppUserRolesController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\SubscriptionPlanController;
+use App\Http\Controllers\SubscriptionRequestController;
 use App\Http\Controllers\BreakingNewsController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentsController;
@@ -296,6 +298,12 @@ Route::group(['middleware' => ['auth:admin', 'checkLogin', 'sanitize']], functio
         // Location
         Route::resource('location', LocationController::class, ['except' => ['create', 'edit']]);
         Route::get('location_list', [LocationController::class, 'show'])->name('locationList');
+
+        // Subscription plans & requests (Client CR #02)
+        Route::resource('subscription-plans', SubscriptionPlanController::class, ['only' => ['index', 'store', 'update', 'destroy']]);
+        Route::get('subscription_plan_list', [SubscriptionPlanController::class, 'show'])->name('subscriptionPlanList');
+        Route::resource('subscription-requests', SubscriptionRequestController::class, ['only' => ['index', 'update', 'destroy']]);
+        Route::get('subscription_request_list', [SubscriptionRequestController::class, 'show'])->name('subscriptionRequestList');
 
         // News
         Route::resource('news', NewsController::class, ['except' => ['create', 'edit']]);
