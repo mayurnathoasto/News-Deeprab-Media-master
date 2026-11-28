@@ -217,12 +217,12 @@ export const LifestyleSection = ({ groups, langCode }) => {
   )
 }
 
-export const TrendingSection = ({ items, langCode }) => {
+export const TrendingSection = ({ items, langCode, title = 'Trending', href }) => {
   if (!items?.length) return null
 
   return (
     <section className="iq-editorial-section">
-      <EditorialHeading title="Trending" href={`/${langCode}/tag/trending`} />
+      <EditorialHeading title={title} href={href || `/${langCode}/tag/trending`} />
       <div className="iq-trending-grid">
         {items.slice(0, 6).map((item) => (
           <Link href={articleHref(item, langCode)} className="iq-trending-item" key={`trending-${item.id}`}>

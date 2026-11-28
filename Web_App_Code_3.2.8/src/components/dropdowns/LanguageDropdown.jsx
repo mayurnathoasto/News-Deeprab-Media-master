@@ -66,10 +66,19 @@ const LanguageDropdown = ({ mobileNav, onClose = () => { }, setMorePagesOffset =
       const isDefault = targetCode === 'en';
 
       if (isDefault) {
-        document.cookie = `googtrans=; path=/; domain=${hostname}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-        document.cookie = `googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-        document.cookie = `googtrans=/auto/en; path=/; domain=${hostname};`;
-        document.cookie = `googtrans=/auto/en; path=/;`;
+        // English = show content exactly as authored (Hindi stays Hindi). Never force /auto/en.
+        const expired = 'expires=Thu, 01 Jan 1970 00:00:00 UTC';
+        document.cookie = `googtrans=; path=/; domain=${hostname}; ${expired};`;
+        document.cookie = `googtrans=; path=/; domain=.${hostname}; ${expired};`;
+        document.cookie = `googtrans=; path=/; ${expired};`;
+        localStorage.setItem('selected_website_language', 'en');
+        setSelectedCode('en');
+        // Google Translate rewrites the DOM in place; a reload is the reliable way to restore originals.
+        const root = document.documentElement;
+        if (root.classList.contains('translated-ltr') || root.classList.contains('translated-rtl')) {
+          setTimeout(() => window.location.reload(), 150);
+        }
+        return;
       } else {
         document.cookie = `googtrans=/auto/${targetCode}; path=/; domain=${hostname};`;
         document.cookie = `googtrans=/auto/${targetCode}; path=/;`;

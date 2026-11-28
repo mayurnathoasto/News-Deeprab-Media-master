@@ -1409,6 +1409,9 @@ input[type="checkbox"] {
   align-items: center;
   gap: 22px;
   overflow: hidden;
+  /* Room for Devanagari vowel signs above/below the line (ि ी े ो ु ू),
+     which overflow:hidden would otherwise clip. */
+  padding-block: 6px;
 }
 
 .iq-main-links a,
@@ -1420,14 +1423,70 @@ input[type="checkbox"] {
   color: var(--text-primary-color);
   font-size: 15px;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.6;
   white-space: nowrap;
 }
 
 .iq-main-links a:hover,
 .iq-main-links a.active,
-.iq-main-links button:hover {
+.iq-main-links button:hover,
+.iq-main-links button.active {
   color: #d71f2b;
+}
+
+/* CR #08: State-wise news panel, rendered below the primary nav (outside the
+   overflow-hidden link row so it is never clipped). While open, lift the nav
+   above .iq-category-nav (z-index 60) so the panel overlays it. */
+.iq-main-nav.iq-states-open {
+  z-index: 70;
+}
+
+.iq-states-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: 3px;
+  background: var(--body-color);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+.iq-states-panel-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.iq-states-panel-inner a {
+  padding: 7px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-primary-color);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.iq-states-panel-inner a:hover,
+.iq-states-panel-inner a.active {
+  border-color: #d71f2b;
+  color: #d71f2b;
+}
+
+.iq-states-panel-inner a.iq-states-all {
+  background: #af2c2c;
+  border-color: #af2c2c;
+  color: #fff;
+}
+
+@media (max-width: 1023px) {
+  .iq-states-panel {
+    display: none;
+  }
 }
 
 .iq-nav-actions {
@@ -3852,3 +3911,216 @@ body {
 }
 
 
+
+/* CR #02: Subscription plans page */
+.iq-plans-header {
+  max-width: 680px;
+  margin: 0 auto 32px;
+  text-align: center;
+}
+
+.iq-plans-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #af2c2c;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.iq-plans-header h1 {
+  margin-bottom: 10px;
+  color: var(--text-primary-color);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.iq-plans-header p,
+.iq-plans-empty {
+  color: var(--text-secondary-color, #5b6472);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.iq-plans-empty {
+  padding: 48px 0;
+  text-align: center;
+}
+
+.iq-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.iq-plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--body-color);
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+}
+
+.iq-plan-card.popular {
+  border: 2px solid #af2c2c;
+  box-shadow: 0 12px 32px rgba(175, 44, 44, 0.16);
+}
+
+.iq-plan-badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #af2c2c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.iq-plan-card h2 {
+  color: var(--text-primary-color);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.iq-plan-desc {
+  margin-top: 4px;
+  color: var(--text-secondary-color, #5b6472);
+  font-size: 14px;
+}
+
+.iq-plan-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0;
+}
+
+.iq-plan-price strong {
+  color: var(--text-primary-color);
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.iq-plan-price span {
+  color: var(--text-secondary-color, #5b6472);
+  font-size: 14px;
+}
+
+.iq-plan-features {
+  flex: 1;
+  margin-bottom: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.iq-plan-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  color: var(--text-primary-color);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.iq-plan-features svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #1f9d55;
+}
+
+.iq-plan-cta {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #af2c2c;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  transition: background 0.15s ease;
+}
+
+.iq-plan-cta:hover {
+  background: #8f2222;
+}
+
+.iq-plan-cta:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.iq-plan-card:not(.popular) .iq-plan-cta {
+  border: 1px solid #af2c2c;
+  background: transparent;
+  color: #af2c2c;
+}
+
+.iq-plan-card:not(.popular) .iq-plan-cta:hover {
+  background: #af2c2c;
+  color: #fff;
+}
+
+.iq-plan-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.iq-plan-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.iq-plan-form input,
+.iq-plan-form textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.iq-plan-form input:focus,
+.iq-plan-form textarea:focus {
+  outline: 2px solid rgba(175, 44, 44, 0.35);
+  border-color: #af2c2c;
+}
+
+/* CR #03: empty state when the selected edition has no stories */
+.iq-edition-empty {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.iq-edition-empty p {
+  color: var(--text-primary-color);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.iq-edition-empty .iq-plan-cta {
+  width: auto;
+  padding-inline: 24px;
+}

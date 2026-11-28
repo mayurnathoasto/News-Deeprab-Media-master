@@ -123,6 +123,26 @@ export const extractTextFromHTML = (html) => {
   return doc.body.textContent || "";
 };
 
+// Devanagari (Hindi/Marathi) detection: true when Devanagari letters make up
+// a meaningful share of the alphabetic characters in the given strings/HTML.
+const DEVANAGARI_RE = /[ऀ-ॿ]/g;
+const LATIN_RE = /[A-Za-z]/g;
+export const isDevanagariText = (...parts) => {
+  const text = parts
+    .filter((p) => typeof p === 'string')
+    .join(' ')
+    .replace(/<[^>]*>/g, ' ');
+  const devanagari = (text.match(DEVANAGARI_RE) || []).length;
+  if (devanagari === 0) return false;
+  const latin = (text.match(LATIN_RE) || []).length;
+  return devanagari >= latin * 0.3;
+};
+
+// Props that stop Google Translate from machine-translating Devanagari articles,
+// so Hindi news keeps its original script regardless of the reader's UI language.
+export const noTranslateProps = (...parts) =>
+  isDevanagariText(...parts) ? { lang: 'hi', translate: 'no' } : {};
+
 // is login user check
 export const isLogin = () => {
   let user = store.getState()?.user;
