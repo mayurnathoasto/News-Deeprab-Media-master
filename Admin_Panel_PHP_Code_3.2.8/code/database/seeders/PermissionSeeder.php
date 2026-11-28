@@ -165,6 +165,15 @@ class PermissionSeeder extends Seeder
             'enews-create',
             'enews-edit',
             'enews-delete',
+
+            // Subscription plans & requests (appended: ids above must not shift)
+            'subscription-plan-list',
+            'subscription-plan-create',
+            'subscription-plan-edit',
+            'subscription-plan-delete',
+            'subscription-request-list',
+            'subscription-request-edit',
+            'subscription-request-delete',
         ];
 
         // Create permissions in the database with admin guard

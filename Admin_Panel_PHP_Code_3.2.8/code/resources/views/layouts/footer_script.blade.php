@@ -52,6 +52,7 @@
 <script src="{{ url('assets/plugins/tagify/tagify.min.js') }}"></script>
 
 <script src="{{ url('assets/plugins/tinymce/tinymce.min.js') }}"></script>
+<script src="{{ url('assets/custom/js/editor-formatting.js') }}"></script>
 
 <script src="{{ url('assets/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
 <script src="{{ url('assets/plugins/jquery-validation/additional-methods.min.js') }}"></script>

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\SurveyApiController;
 use App\Http\Controllers\Api\WebStoryApiController;
 use App\Http\Controllers\Api\LanguageApiController;
+use App\Http\Controllers\Api\SubscriptionApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -41,6 +42,11 @@ Route::post('track_web_story_event',       [WebStoryApiController::class, 'track
 Route::post('get_question_result',          [SurveyApiController::class, 'getQuestionResult']);
 Route::post('set_question_result',          [SurveyApiController::class, 'setQuestionResult']);
 Route::post('get_question',                 [SurveyApiController::class, 'getQuestion']);
+
+// ---- Subscription plans (Client CR #02) ----
+Route::post('get_subscription_plans', [SubscriptionApiController::class, 'getSubscriptionPlans']);
+Route::post('set_subscription_request', [SubscriptionApiController::class, 'setSubscriptionRequest'])
+    ->middleware('throttle:5,1'); // max 5 submissions per minute per IP
 
 // ---- Languages ----
 Route::post('get_languages_list',          [LanguageApiController::class, 'getLanguagesList']);

@@ -59,28 +59,13 @@ class LanguageApiController extends BaseApiController
             $language = Language::select('id', 'code', 'web_file', 'app_file')->where('code', $request->language_code)->firstOrFail();
             $type = $request->platform_type;
 
-            if ($type === 'web') {
-                // here need to check the base path file exists or not
-
-                if(isset($language->web_file)){
-
-                    $json_file_path = base_path("resources/lang/{$language->web_file}");
-
-                    if(!file_exists($json_file_path)){
-                        $json_file_path = base_path('resources/lang/en_web.json');
-                    }
-                }
-
-            } else {
-
-                if(isset($language->app_file)){
-
-                    $json_file_path = base_path("resources/lang/{$language->app_file}");
-
-                    if(!file_exists($json_file_path)){
-                        $json_file_path = base_path('resources/lang/en_app.json');
-                    }
-                }
+            // Resolve the label file, falling back to English when it is unset or missing.
+            // (An empty filename used to resolve to the lang/ directory itself and crash.)
+            $file = $type === 'web' ? $language->web_file : $language->app_file;
+            $fallback = $type === 'web' ? 'en_web.json' : 'en_app.json';
+            $json_file_path = !empty($file) ? base_path("resources/lang/{$file}") : null;
+            if (!$json_file_path || !is_file($json_file_path)) {
+                $json_file_path = base_path("resources/lang/{$fallback}");
             }
 
 

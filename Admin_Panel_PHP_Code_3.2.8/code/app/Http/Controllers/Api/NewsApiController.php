@@ -394,7 +394,7 @@ class NewsApiController extends BaseApiController
             }
 
             // Apply individual filters
-            $news = $this->applyNewsFilters($news, $request);
+            $news = $this->applyNewsFilters($news, $request, (int) $language_id);
 
             // Merge-tag union query — returns early if union is used
             if (
@@ -448,8 +448,20 @@ class NewsApiController extends BaseApiController
     /**
      * Apply all optional filter clauses to the news query builder.
      */
-    private function applyNewsFilters(Builder $query, Request $request): Builder
+    private function applyNewsFilters(Builder $query, Request $request, int $languageId = 0): Builder
     {
+        // Category/subcategory slugs can repeat across languages (e.g. "world" in English and Hindi),
+        // so prefer the row belonging to the requested language before falling back to any match.
+        $findIdBySlug = function (string $modelClass, string $slug) use ($languageId) {
+            if ($languageId > 0) {
+                $id = $modelClass::where('slug', $slug)->where('language_id', $languageId)->value('id');
+                if ($id) {
+                    return $id;
+                }
+            }
+            return $modelClass::where('slug', $slug)->value('id');
+        };
+
         if ($request->id) {
             $query->where('id', $request->id);
         }
@@ -460,14 +472,14 @@ class NewsApiController extends BaseApiController
             $query->whereIn('category_id', explode(',', $request->category_id));
         }
         if ($request->category_slug) {
-            $catId = Category::select('id')->where('slug', $request->category_slug)->pluck('id')->first();
+            $catId = $findIdBySlug(Category::class, $request->category_slug);
             $query->where('category_id', $catId);
         }
         if ($request->subcategory_id) {
             $query->where('subcategory_id', $request->subcategory_id);
         }
         if ($request->subcategory_slug) {
-            $subId = SubCategory::select('id')->where('slug', $request->subcategory_slug)->pluck('id')->first();
+            $subId = $findIdBySlug(SubCategory::class, $request->subcategory_slug);
             $query->where('subcategory_id', $subId);
         }
         if ($request->tag_id) {
