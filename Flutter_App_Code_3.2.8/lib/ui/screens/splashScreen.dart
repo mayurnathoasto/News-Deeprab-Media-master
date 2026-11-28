@@ -134,7 +134,6 @@ class SplashState extends State<Splash> with TickerProviderStateMixin {
                       newsTextIcon(),
                       subTitle(),
                       const Spacer(),
-                      bottomText()
                     ]),
                   );
                 }
@@ -164,9 +163,4 @@ class SplashState extends State<Splash> with TickerProviderStateMixin {
           .textTheme
           .bodyMedium!
           .copyWith(color: backgroundColor, fontWeight: FontWeight.bold));
-
-  Widget bottomText() => Container(
-      margin: const EdgeInsetsDirectional.only(bottom: 20),
-      child: SvgPictureWidget(
-          assetName: "wrteam_logo", height: 40.0, fit: BoxFit.fill));
 }
