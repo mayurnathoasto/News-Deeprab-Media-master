@@ -30,9 +30,22 @@ const Meta = ({ title, description, keywords, ogImage, pathName }) => {
   const finalOgImage = getAbsoluteImageUrl(ogImage);
   const finalTitle = title ? `${title} - ${webName}` : (process.env.NEXT_PUBLIC_TITLE || webName);
   const finalDescription = description ? description : (process.env.NEXT_PUBLIC_DESCRIPTION || 'IQ News - Latest breaking news, live updates, and stories.');
-  // router.asPath is the route pattern (e.g. "/[langCode]") during pre-rendering; fill in the real params.
-  const resolvedPath = (router?.asPath || '').replace(/\[([^\]]+)\]/g, (_, key) => router?.query?.[key] || 'en');
-  const finalUrl = pathName ? (pathName.startsWith('http') ? pathName : `${baseUrl}${pathName.startsWith('/') ? '' : '/'}${pathName}`) : `${baseUrl}${resolvedPath}`;
+  // During pre-rendering router.asPath is the route pattern (e.g. "/[langCode]/news/[slug]") and the
+  // params are not known yet. Never guess them: a wrong og:url makes Facebook/WhatsApp show the preview
+  // of a different page. Leave og:url/canonical out instead; crawlers then use the URL they fetched.
+  let resolvedPath = router?.asPath || '';
+  if (/\[[^\]]+\]/.test(resolvedPath)) {
+    let unresolved = false;
+    resolvedPath = resolvedPath.replace(/\[(?:\.\.\.)?([^\]]+)\]/g, (_, key) => {
+      const value = router?.query?.[key];
+      if (!value) { unresolved = true; return ''; }
+      return Array.isArray(value) ? value.join('/') : value;
+    });
+    if (unresolved) resolvedPath = null;
+  }
+  const finalUrl = pathName
+    ? (pathName.startsWith('http') ? pathName : `${baseUrl}${pathName.startsWith('/') ? '' : '/'}${pathName}`)
+    : (resolvedPath === null ? null : `${baseUrl}${resolvedPath}`);
 
   return (
     <>
@@ -54,7 +67,7 @@ const Meta = ({ title, description, keywords, ogImage, pathName }) => {
         <meta property='og:image:width' content="1200" />
         <meta property='og:image:height' content="630" />
         <meta property='og:image:alt' content={title || webName} />
-        <meta property='og:url' content={finalUrl} />
+        {finalUrl && <meta property='og:url' content={finalUrl} />}
         <meta property='og:type' content='website' />
         <meta property='og:locale' content='en_US' />
         <meta property='og:site_name' content={webName} />
@@ -66,7 +79,7 @@ const Meta = ({ title, description, keywords, ogImage, pathName }) => {
         <meta name='twitter:card' content='summary_large_image' />
 
         {/* robot and cononical */}
-        <link rel='canonical' href={finalUrl} />
+        {finalUrl && <link rel='canonical' href={finalUrl} />}
         <meta name='viewport' content='width=device-width, initial-scale=1.0' />
         <meta name='robots' content='index, follow,max-snippet:-1,max-video-preview:-1,max-image-preview:large' />
 
