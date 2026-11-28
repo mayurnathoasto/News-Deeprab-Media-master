@@ -593,6 +593,15 @@ export const getENewsApi = {
     },
 }
 
+// 44. SUBSCRIPTION PLANS API (Client CR #02)
+export const GET_SUBSCRIPTION_PLANS = 'get_subscription_plans'
+export const SET_SUBSCRIPTION_REQUEST = 'set_subscription_request'
+export const subscriptionApi = {
+    getPlans: () => Api.post(GET_SUBSCRIPTION_PLANS, {}),
+    requestPlan: ({ plan_id, name, email, phone, message }) =>
+        Api.post(SET_SUBSCRIPTION_REQUEST, { plan_id, name, email, phone, message }),
+}
+
 // 6b. WEB STORIES API
 export const getWebStoriesApi = {
     getWebStories: ({ language_code, offset, limit, slug, category_id, category_slug }) => {

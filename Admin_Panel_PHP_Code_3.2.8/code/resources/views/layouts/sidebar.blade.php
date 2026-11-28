@@ -215,6 +215,28 @@
                 @endcanany
                 @endcanany
 
+                @canany(['subscription-plan-list', 'subscription-plan-create', 'subscription-plan-edit', 'subscription-plan-delete', 'subscription-request-list', 'subscription-request-edit', 'subscription-request-delete'])
+                <div class="sidebar-new-title">
+                    {{ __('subscriptions') }}
+                </div>
+                @canany(['subscription-plan-list', 'subscription-plan-create', 'subscription-plan-edit', 'subscription-plan-delete'])
+                <li class="nav-item">
+                    <a href="{{ url('subscription-plans') }}" class="nav-link {{ $currentUrl == url('subscription-plans') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-crown"></i>
+                        <p>{{ __('subscription_plans') }}</p>
+                    </a>
+                </li>
+                @endcanany
+                @canany(['subscription-request-list', 'subscription-request-edit', 'subscription-request-delete'])
+                <li class="nav-item">
+                    <a href="{{ url('subscription-requests') }}" class="nav-link {{ $currentUrl == url('subscription-requests') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-user-check"></i>
+                        <p>{{ __('subscription_requests') }}</p>
+                    </a>
+                </li>
+                @endcanany
+                @endcanany
+
                 @canany(['location-list', 'location-create', 'location-edit', 'location-delete', 'page-list', 'page-create', 'page-edit', 'page-delete'])
                 <div class="sidebar-new-title">
                     {{ __('others') }}

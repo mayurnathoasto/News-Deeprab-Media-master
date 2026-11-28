@@ -8,14 +8,16 @@ const Meta = ({ title, description, keywords, ogImage, pathName }) => {
 
   const settingsData = useSelector(settingsSelector);
   const favicon = settingsData?.data?.web_setting?.favicon_icon;
-  const webName = settingsData?.data?.web_setting?.web_name || 'Deeprab Media';
+  const webName = settingsData?.data?.web_setting?.web_name || process.env.NEXT_PUBLIC_WEB_NAME || 'IQ News';
 
-  const baseUrl = (process.env.NEXT_PUBLIC_WEB_URL || 'https://deeprab.com').replace(/\/$/, '');
+  const baseUrl = (process.env.NEXT_PUBLIC_WEB_URL || 'https://news.inqtube.com').replace(/\/$/, '');
 
-  // Ensure ogImage is always an absolute, fully qualified URL for WhatsApp, FB, Twitter crawlers
+  // Ensure ogImage is always an absolute, fully qualified URL for WhatsApp, FB, Twitter crawlers.
+  // Default is a 1200x630 PNG: WhatsApp/Facebook/X do not render SVG previews and fall back
+  // to stale cached images or the favicon (which showed the previous script's logo).
   const getAbsoluteImageUrl = (img) => {
-    if (!img || typeof img !== 'string' || img.trim() === '') {
-      return `${baseUrl}/storage/logos/deeprab-logo.svg`;
+    if (!img || typeof img !== 'string' || img.trim() === '' || /\.svg(\?|$)/i.test(img.trim())) {
+      return `${baseUrl}/og-image.png`;
     }
     const cleanImg = img.trim();
     if (cleanImg.startsWith('http://') || cleanImg.startsWith('https://')) {
@@ -25,10 +27,25 @@ const Meta = ({ title, description, keywords, ogImage, pathName }) => {
     return `${baseUrl}${leadingSlash}${cleanImg}`;
   };
 
-  const finalOgImage = getAbsoluteImageUrl(ogImage || settingsData?.data?.web_setting?.web_header_logo);
+  const finalOgImage = getAbsoluteImageUrl(ogImage);
   const finalTitle = title ? `${title} - ${webName}` : (process.env.NEXT_PUBLIC_TITLE || webName);
-  const finalDescription = description ? description : (process.env.NEXT_PUBLIC_DESCRIPTION || 'Deeprab Media - Latest breaking news, live updates, and stories.');
-  const finalUrl = pathName ? (pathName.startsWith('http') ? pathName : `${baseUrl}${pathName.startsWith('/') ? '' : '/'}${pathName}`) : `${baseUrl}${router?.asPath || ''}`;
+  const finalDescription = description ? description : (process.env.NEXT_PUBLIC_DESCRIPTION || 'IQ News - Latest breaking news, live updates, and stories.');
+  // During pre-rendering router.asPath is the route pattern (e.g. "/[langCode]/news/[slug]") and the
+  // params are not known yet. Never guess them: a wrong og:url makes Facebook/WhatsApp show the preview
+  // of a different page. Leave og:url/canonical out instead; crawlers then use the URL they fetched.
+  let resolvedPath = router?.asPath || '';
+  if (/\[[^\]]+\]/.test(resolvedPath)) {
+    let unresolved = false;
+    resolvedPath = resolvedPath.replace(/\[(?:\.\.\.)?([^\]]+)\]/g, (_, key) => {
+      const value = router?.query?.[key];
+      if (!value) { unresolved = true; return ''; }
+      return Array.isArray(value) ? value.join('/') : value;
+    });
+    if (unresolved) resolvedPath = null;
+  }
+  const finalUrl = pathName
+    ? (pathName.startsWith('http') ? pathName : `${baseUrl}${pathName.startsWith('/') ? '' : '/'}${pathName}`)
+    : (resolvedPath === null ? null : `${baseUrl}${resolvedPath}`);
 
   return (
     <>
@@ -50,7 +67,7 @@ const Meta = ({ title, description, keywords, ogImage, pathName }) => {
         <meta property='og:image:width' content="1200" />
         <meta property='og:image:height' content="630" />
         <meta property='og:image:alt' content={title || webName} />
-        <meta property='og:url' content={finalUrl} />
+        {finalUrl && <meta property='og:url' content={finalUrl} />}
         <meta property='og:type' content='website' />
         <meta property='og:locale' content='en_US' />
         <meta property='og:site_name' content={webName} />
@@ -62,7 +79,7 @@ const Meta = ({ title, description, keywords, ogImage, pathName }) => {
         <meta name='twitter:card' content='summary_large_image' />
 
         {/* robot and cononical */}
-        <link rel='canonical' href={finalUrl} />
+        {finalUrl && <link rel='canonical' href={finalUrl} />}
         <meta name='viewport' content='width=device-width, initial-scale=1.0' />
         <meta name='robots' content='index, follow,max-snippet:-1,max-video-preview:-1,max-image-preview:large' />
 

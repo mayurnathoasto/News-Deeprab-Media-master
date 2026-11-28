@@ -8,7 +8,7 @@ import MediaShare from '../SocialMediaShares/MediaShare'
 import PhotoGallery from '../commonComponents/PhotoGallery'
 import EmbeddedVideo from '../commonComponents/EmbeddedVideo'
 import RichTextContent from '../commonComponents/RichTextContent'
-import { calculateReadTime, extractTextFromHTML, isLogin, placeholderImage } from '@/utils/helpers'
+import { calculateReadTime, extractTextFromHTML, isLogin, noTranslateProps, placeholderImage } from '@/utils/helpers'
 import { translate } from '@/utils/translation'
 import { setBookmarkApi, setLikeDisLikeApi } from '@/utils/api/api'
 import { setLoginModalState } from '../store/reducers/helperReducer'
@@ -118,6 +118,7 @@ const InfiniteArticleItem = ({
         <h2
           className="text-[28px] md:text-[38px] lg:text-[44px] font-[800] leading-tight text-gray-900 dark:text-white"
           style={{ fontFamily: "var(--headline-font-family)" }}
+          {...noTranslateProps(article?.title)}
         >
           {article.title}
         </h2>

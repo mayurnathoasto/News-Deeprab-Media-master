@@ -1061,7 +1061,7 @@
                     'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
                     'insertdatetime', 'media', 'table', 'wordcount'
                 ],
-                toolbar: 'undo redo | blocks | bold italic backcolor | alignleft aligncenter alignright alignjustify bullist numlist outdent indent removeformat link image media',
+                ...(window.IQ_EDITOR_FORMATTING || { toolbar: 'undo redo | blocks | bold italic backcolor | alignleft aligncenter alignright alignjustify bullist numlist outdent indent removeformat link image media' }),
                 image_uploadtab: false,
                 paste_data_images: false, // Disable image pasting
                 images_upload_url: base_url + "/upload_img",

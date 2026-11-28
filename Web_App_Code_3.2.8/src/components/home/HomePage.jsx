@@ -13,6 +13,8 @@ import { currentLanguageSelector } from '../store/reducers/languageReducer'
 import { categoriesSelector } from '../store/reducers/CategoriesReducer'
 import { settingsSelector } from '../store/reducers/settingsReducer'
 import Layout from '../layout/Layout'
+import { WORLD_SLUG } from '@/utils/categorySlugs'
+import { EDITIONS, setEdition, useEdition } from '@/utils/edition'
 import Loader from '../commonComponents/Loader'
 import NoDataFound from '../commonComponents/NoDataFound'
 import WebStoriesRail from '../webStories/WebStoriesRail'
@@ -68,7 +70,9 @@ const BreakingTicker = ({ items, langCode }) => {
 
 const HomePage = () => {
   const [loading, setLoading] = useState(true)
-  const [news, setNews] = useState([])
+  const [allNews, setAllNews] = useState([])
+  const [worldNews, setWorldNews] = useState([])
+  const edition = useEdition()
   const [breakingNews, setBreakingNews] = useState([])
   const [videos, setVideos] = useState([])
   const [webStories, setWebStories] = useState([])
@@ -89,18 +93,29 @@ const HomePage = () => {
         getNewsApi.getNews({ offset: 0, limit: 100, language_code }),
         getBreaingNewsApi.getBreakingNews({ offset: 0, limit: 20, language_code }),
         getVideoNewsApi.getVideoNews({ offset: 0, limit: 20, language_code }),
-        getWebStoriesApi.getWebStories({ offset: 0, limit: 12, language_code })
+        getWebStoriesApi.getWebStories({ offset: 0, limit: 12, language_code }),
+        // Global edition + Trending (World): a dedicated query so World stories are
+        // not crowded out of the general feed's first 100 items.
+        getNewsApi.getNews({ offset: 0, limit: 100, language_code, category_slug: WORLD_SLUG })
       ])
 
-      setNews(extractItems(responses[0]))
+      setAllNews(extractItems(responses[0]))
       setBreakingNews(extractItems(responses[1]))
       setVideos(extractItems(responses[2]))
       setWebStories(extractItems(responses[3]))
+      setWorldNews(extractItems(responses[4]))
       setLoading(false)
     }
 
     fetchHomepageData()
   }, [currentLanguage?.code])
+
+  // CR #03: the header Edition selector decides which stories feed the home page.
+  const worldCategoryId = Number(categories?.find((category) => category.slug === WORLD_SLUG)?.id) || 0
+  const isWorldStory = (item) =>
+    worldCategoryId > 0 && Number(item?.category_id || item?.category?.id) === worldCategoryId
+  const localNews = useMemo(() => allNews.filter((item) => !isWorldStory(item)), [allNews, worldCategoryId])
+  const news = edition === 'GL' ? worldNews : localNews
 
   const categoryNewsMap = useMemo(
     () =>
@@ -165,19 +180,25 @@ const HomePage = () => {
     })
   }, [categories, categoryNewsMap, subcategoryNewsMap, currentLanguage?.code])
 
-  const trendingNews = useMemo(() => {
-    const tagged = news.filter((item) => {
-      const names = [
-        item?.tag_name,
-        ...(Array.isArray(item?.tag) ? item.tag.map((tag) => tag?.tag_name) : [])
-      ]
+  // CR #10: Trending is split into Local (everything outside the World category)
+  // and World. Each feed shows "trending"-tagged stories first, then tops up with
+  // the latest stories from the same segment.
+  const { trendingLocal, trendingWorld } = useMemo(() => {
+    const isTrendingTagged = (item) =>
+      [item?.tag_name, ...(Array.isArray(item?.tag) ? item.tag.map((tag) => tag?.tag_name) : [])]
         .filter(Boolean)
         .join(' ')
         .toLowerCase()
-      return names.includes('trending')
-    })
-    return tagged.length >= 4 ? tagged : news.slice(0, 8)
-  }, [news])
+        .includes('trending')
+    const buildFeed = (items) =>
+      uniqueItems([...items.filter(isTrendingTagged), ...items]).slice(0, 8)
+
+    // Both trending feeds stay visible in every edition (CR #10).
+    return {
+      trendingLocal: buildFeed(localNews),
+      trendingWorld: buildFeed(worldNews)
+    }
+  }, [localNews, worldNews])
 
   const langCode = currentLanguage?.code || 'en'
   const technology = getCategoryItems('technology', 0)
@@ -238,7 +259,18 @@ const HomePage = () => {
               ]}
             />
             <LifestyleSection groups={lifestyleGroups} langCode={langCode} />
-            <TrendingSection items={trendingNews} langCode={langCode} />
+            <TrendingSection
+              title="Trending News (Local)"
+              href={`/${langCode}/tag/trending`}
+              items={trendingLocal}
+              langCode={langCode}
+            />
+            <TrendingSection
+              title="Trending News (World)"
+              href={`/${langCode}/categories-news/${WORLD_SLUG}`}
+              items={trendingWorld}
+              langCode={langCode}
+            />
             <VideoNewsSection videos={videos} articles={getCategoryItems('entertainment', 5)} langCode={langCode} />
 
             <div className="iq-category-section-grid">
@@ -253,6 +285,15 @@ const HomePage = () => {
             </div>
 
             <MoreStoriesSection items={news} langCode={langCode} />
+          </div>
+        ) : edition !== 'IN' && localNews.length ? (
+          <div className="container py-16 iq-edition-empty">
+            <p>
+              No stories in the {EDITIONS.find((item) => item.code === edition)?.label || 'selected edition'} yet.
+            </p>
+            <button type="button" className="iq-plan-cta" onClick={() => setEdition('IN')}>
+              Switch to India Edition
+            </button>
           </div>
         ) : (
           <div className="container py-16"><NoDataFound text="No news is available right now." /></div>

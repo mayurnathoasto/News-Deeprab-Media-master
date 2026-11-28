@@ -16,7 +16,7 @@ import { useSelector } from 'react-redux'
 import { currentLanguageSelector } from '../store/reducers/languageReducer'
 import { settingsSelector } from '../store/reducers/settingsReducer'
 import { getBreaingNewsApi, getNewsApi, getWebStoriesApi, setBookmarkApi, setBreakingNewsViewApi, setLikeDisLikeApi, setNewsViewApi } from '@/utils/api/api'
-import { calculateReadTime, currentLangCode, defaultLanguageCode, extractTextFromHTML, getDirection, isLogin, placeholderImage, } from '@/utils/helpers';
+import { calculateReadTime, currentLangCode, defaultLanguageCode, extractTextFromHTML, getDirection, isLogin, noTranslateProps, placeholderImage, } from '@/utils/helpers';
 import { translate } from '@/utils/translation';
 import { GoTag } from 'react-icons/go';
 import toast from 'react-hot-toast'
@@ -558,7 +558,7 @@ const NewsDetails = ({ breakingNews }) => {
                             ) : data && data?.category?.category_name && (
                               <span className="inline-block bg-[#af2c2c] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-sm w-fit">{data?.category?.category_name}</span>
                             )}
-                            <h1 className="text-[28px] md:text-[38px] lg:text-[44px] font-[800] leading-tight text-gray-900 dark:text-white" style={{ fontFamily: "var(--headline-font-family)" }}>
+                            <h1 className="text-[28px] md:text-[38px] lg:text-[44px] font-[800] leading-tight text-gray-900 dark:text-white" style={{ fontFamily: "var(--headline-font-family)" }} {...noTranslateProps(data?.title)}>
                               {data && data?.title}
                             </h1>
                           </div>

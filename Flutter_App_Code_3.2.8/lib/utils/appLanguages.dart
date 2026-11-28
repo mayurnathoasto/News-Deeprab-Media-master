@@ -88,7 +88,7 @@ const Map<String, dynamic> appLanguageLabelKeys = {
   "personalLbl": "Personal",
   "newsLbl": "News",
   "plzLbl": "Please",
-  "fastTrendNewsLbl": "Fastest Trending News ",
+  "fastTrendNewsLbl": "Invite • Quote",
   "enterOtpTxt": "Please Enter OTP",
   "otpError": "Error validating OTP, try again",
   "otpMsg": "OTP verified successfully",

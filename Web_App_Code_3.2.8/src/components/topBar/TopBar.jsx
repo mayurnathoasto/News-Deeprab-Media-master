@@ -8,30 +8,20 @@ import { FiChevronDown, FiCheck } from 'react-icons/fi'
 import { currentLangCode, defaultLanguageCode, isLogin } from '@/utils/helpers'
 import { userDataSelector } from '../store/reducers/userReducer'
 import LocationSelector from '../location/LocationSelector'
+import { useRouter } from 'next/router'
+import { EDITIONS, setEdition, useEdition } from '@/utils/edition'
 
 const ThemeToggler = dynamic(() => import('./ThemeToggler'), { ssr: false })
 const LanguageDropdown = dynamic(() => import('../dropdowns/LanguageDropdown'), { ssr: false })
 const LoginModal = dynamic(() => import('../auth/LoginModal'), { ssr: false })
 
-const EDITIONS = [
-  { code: 'IN', label: 'India Edition', region: 'National & Regional Coverage' },
-  { code: 'GL', label: 'Global Edition', region: 'International Breaking News' },
-  { code: 'US', label: 'US Edition', region: 'North America & World' },
-]
-
 const TopBar = ({ setMorePagesOffset, setIsLoadMorePages }) => {
   const currLangCode = currentLangCode() || defaultLanguageCode() || 'en'
   const userData = useSelector(userDataSelector)
-  const [selectedEdition, setSelectedEdition] = useState('IN')
+  const selectedEdition = useEdition()
+  const router = useRouter()
   const [isEditionOpen, setIsEditionOpen] = useState(false)
   const editionRef = useRef(null)
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedEdition = localStorage.getItem('iq_selected_edition')
-      if (savedEdition) setSelectedEdition(savedEdition)
-    }
-  }, [])
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -57,10 +47,12 @@ const TopBar = ({ setMorePagesOffset, setIsLoadMorePages }) => {
   }, [isEditionOpen])
 
   const handleSelectEdition = (code) => {
-    setSelectedEdition(code)
+    setEdition(code)
     setIsEditionOpen(false)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('iq_selected_edition', code)
+    // The edition filters the home feed; take the reader there if they are elsewhere.
+    const home = `/${currLangCode}`
+    if (router.asPath.split('?')[0] !== home) {
+      router.push(home)
     }
   }
 
@@ -78,10 +70,6 @@ const TopBar = ({ setMorePagesOffset, setIsLoadMorePages }) => {
     timeZone: 'Asia/Kolkata'
   }).format(now)
   const userLabel = userData?.data?.name || userData?.data?.email || 'My Account'
-
-  const openSubscriptionPrompt = () => {
-    window.dispatchEvent(new CustomEvent('iq:open-notification-prompt'))
-  }
 
   return (
     <div className="iq-utility-bar">
@@ -158,7 +146,7 @@ const TopBar = ({ setMorePagesOffset, setIsLoadMorePages }) => {
         <div className="iq-utility-actions">
           <ThemeToggler />
           <Link href={`/${currLangCode}/enews`} className="iq-outline-action">E News</Link>
-          <button type="button" className="iq-solid-action" onClick={openSubscriptionPrompt}>Subscribe to Us</button>
+          <Link href={`/${currLangCode}/subscription-plans`} className="iq-solid-action">Subscribe to Us</Link>
           {isLogin() ? (
             <Link href={`/${currLangCode}/profile-update`} className="iq-signin-link">{userLabel}</Link>
           ) : (

@@ -27,7 +27,7 @@ const int interstitialAdsIndex = 2;
 //set value for reward ads show after news data
 const int rewardAdsIndex = 4;
 
-const String appName = 'News App';
+const String appName = 'IQ News';
 
 enum VideoViewType { normal, page }
 
